@@ -2,7 +2,7 @@ import streamlit as st
 import pandas as pd
 import plotly.graph_objects as go
 
-from src.theme import inject_css, hero, risk_badge
+from src.theme import inject_css, hero, risk_badge, insight_card
 from src.sidebar import render_sidebar
 from src.i18n import t
 from src.config import COL_CHURN, COL_INSIGHTS, PATHS
@@ -111,11 +111,7 @@ insights = load_collection_or_json(COL_INSIGHTS, PATHS["insights_rag"], status)
 churn_insight = next((c for c in insights if c.get("id") == "churn_overview"), None)
 if churn_insight:
     st.markdown(f"### {t('churn.drivers.title')}")
-    st.markdown(
-        f"""<div class="insight-card"><span class="insight-topic">{churn_insight.get('topic','')}</span>
-        <div class="insight-text">{churn_insight.get('text','')}</div></div>""",
-        unsafe_allow_html=True,
-    )
+    insight_card(churn_insight.get("topic", ""), churn_insight.get("text", ""))
 
 st.markdown(f"### {t('churn.batch.title')}")
 churn_df = load_collection_or_csv(COL_CHURN, PATHS["churn_scores_all"], status)

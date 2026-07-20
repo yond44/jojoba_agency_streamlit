@@ -23,12 +23,9 @@ for i, f in enumerate(model_files):
     size_kb = f.stat().st_size / 1024
     with cols[i % 3]:
         st.markdown(
-            f"""
-            <div class="section-card" style="padding:1rem;">
-                <div style="font-weight:700;color:#f4faf9;">🧠 {f.name}</div>
-                <div style="font-size:0.78rem;color:#9db3b0;">{size_kb:,.1f} KB</div>
-            </div>
-            """,
+            f'<div class="section-card" style="padding:1rem;">'
+            f'<div style="font-weight:700;color:#f4faf9;">🧠 {f.name}</div>'
+            f'<div style="font-size:0.78rem;color:#9db3b0;">{size_kb:,.1f} KB</div></div>',
             unsafe_allow_html=True,
         )
         with open(f, "rb") as fh:

@@ -4,7 +4,7 @@ import plotly.graph_objects as go
 import plotly.express as px
 from sklearn.metrics import roc_auc_score
 
-from src.theme import inject_css, hero, kpi_card
+from src.theme import inject_css, hero, kpi_card, insight_card
 from src.sidebar import render_sidebar
 from src.i18n import t
 from src.config import COL_CHURN, COL_SEGMENTS, COL_FORECAST, COL_INSIGHTS, PATHS
@@ -164,15 +164,20 @@ if insights:
     cols = st.columns(2)
     for i, chunk in enumerate(insights):
         with cols[i % 2]:
-            st.markdown(
-                f"""
-                <div class="insight-card">
-                    <span class="insight-topic">{chunk.get('topic','')}</span>
-                    <div class="insight-text">{chunk.get('text','')}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+            insight_card(chunk.get("topic", ""), chunk.get("text", ""))
 else:
     st.info(t("common.no_data"))
 
+# ---------------------------------------------------------------------------
+# Quick links
+# ---------------------------------------------------------------------------
+st.markdown(f"### {t('home.quicklinks.title')}")
+q1, q2, q3, q4 = st.columns(4)
+with q1:
+    st.page_link("pages/1_🔮_Churn_Prediction.py", label=t("churn.title"), icon="🔮")
+with q2:
+    st.page_link("pages/2_📈_Revenue_Forecast.py", label=t("forecast.title"), icon="📈")
+with q3:
+    st.page_link("pages/3_🧩_Customer_Segmentation.py", label=t("segment.title"), icon="🧩")
+with q4:
+    st.page_link("pages/5_🗂️_Data_Explorer.py", label=t("explorer.title"), icon="🗂️")

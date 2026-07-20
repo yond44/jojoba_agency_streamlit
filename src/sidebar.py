@@ -11,15 +11,10 @@ def render_sidebar():
 
     with st.sidebar:
         st.markdown(
-            f"""
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:0.4rem;">
-                <div style="font-size:1.9rem;">🌴</div>
-                <div>
-                    <div style="font-weight:800;font-size:1.05rem;color:white;">{BRAND['name']}</div>
-                    <div style="font-size:0.72rem;color:#9db3b0;">ML Dashboard</div>
-                </div>
-            </div>
-            """,
+            f'<div style="display:flex;align-items:center;gap:10px;margin-bottom:0.4rem;">'
+            f'<div style="font-size:1.9rem;">🌴</div>'
+            f'<div><div style="font-weight:800;font-size:1.05rem;color:white;">{BRAND["name"]}</div>'
+            f'<div style="font-size:0.72rem;color:#9db3b0;">ML Dashboard</div></div></div>',
             unsafe_allow_html=True,
         )
         st.divider()

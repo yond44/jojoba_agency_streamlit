@@ -1,6 +1,20 @@
 """Styling terpusat — dipanggil sekali di setiap halaman lewat inject_css()."""
+import textwrap
 import streamlit as st
 from src.config import BRAND
+
+
+def render_html(html_str: str):
+    """st.markdown untuk blok HTML multi-baris.
+
+    PENTING: string HTML yang di-*indent* (mis. ditulis di dalam f\"\"\"...\"\"\"
+    yang ikut lekukan kode Python) akan dianggap Markdown sebagai *code block*
+    (indentasi >= 4 spasi) sehingga tag HTML tampil sebagai teks mentah,
+    bukan dirender. Fungsi ini men-dedent dulu sebelum memanggil st.markdown
+    supaya HTML selalu dirender dengan benar di mana pun dipanggil.
+    """
+    st.markdown(textwrap.dedent(html_str).strip(), unsafe_allow_html=True)
+
 
 CSS = f"""
 <style>
@@ -173,29 +187,31 @@ def inject_css():
 
 def hero(title: str, subtitle: str, badge: str | None = None):
     badge_html = f'<div class="hero-badge">{badge}</div>' if badge else ""
-    st.markdown(
-        f"""
-        <div class="hero-banner">
-            {badge_html}
-            <h1>{title}</h1>
-            <p>{subtitle}</p>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    html = (f'<div class="hero-banner">{badge_html}'
+            f'<h1>{title}</h1><p>{subtitle}</p></div>')
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def kpi_card(label: str, value: str, sub: str = ""):
-    st.markdown(
-        f"""
-        <div class="kpi-card">
-            <div class="kpi-label">{label}</div>
-            <div class="kpi-value">{value}</div>
-            <div class="kpi-sub">{sub}</div>
-        </div>
-        """,
-        unsafe_allow_html=True,
-    )
+    html = (f'<div class="kpi-card"><div class="kpi-label">{label}</div>'
+            f'<div class="kpi-value">{value}</div>'
+            f'<div class="kpi-sub">{sub}</div></div>')
+    st.markdown(html, unsafe_allow_html=True)
+
+
+def section_card(inner_html: str, title: str | None = None):
+    """Bungkus HTML/teks di dalam .section-card. inner_html boleh multi-baris;
+    akan di-dedent otomatis supaya tidak dianggap code block oleh Markdown."""
+    title_html = f"<b>{title}</b><br><br>" if title else ""
+    body = textwrap.dedent(inner_html).strip()
+    st.markdown(f'<div class="section-card">{title_html}{body}</div>', unsafe_allow_html=True)
+
+
+def insight_card(topic: str, text: str, extra: str = ""):
+    extra_html = f'<div style="margin-top:0.5rem;font-size:0.72rem;color:#7f9895;">{extra}</div>' if extra else ""
+    html = (f'<div class="insight-card"><span class="insight-topic">{topic}</span>'
+            f'<div class="insight-text">{text}</div>{extra_html}</div>')
+    st.markdown(html, unsafe_allow_html=True)
 
 
 def risk_badge(bucket: str) -> str:

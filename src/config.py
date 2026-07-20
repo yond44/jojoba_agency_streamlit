@@ -1,23 +1,45 @@
-"""Konfigurasi terpusat — dimuat sekali dari .env, dipakai di seluruh modul."""
+"""Konfigurasi terpusat.
+
+Sumber setting dicek dengan urutan prioritas:
+1. st.secrets       -> cara NATIF Streamlit untuk menyimpan secret. Ini yang
+                        dipakai saat deploy ke Streamlit Community Cloud
+                        (Streamlit TIDAK membaca file .env sama sekali di sana).
+                        Diisi lewat .streamlit/secrets.toml (lokal) atau
+                        menu "Settings -> Secrets" di dashboard Streamlit Cloud.
+2. .env / env var   -> cara umum untuk development lokal, dibaca lewat
+                        python-dotenv. Berguna kalau kamu menjalankan app di
+                        luar Streamlit Cloud (Docker, VM, dsb).
+3. Nilai default     -> supaya app tetap bisa jalan (mode lokal/artifact).
+"""
 import os
 from pathlib import Path
 from dotenv import load_dotenv
 
-# Cari .env di root proyek (satu level di atas src/)
 ROOT_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(ROOT_DIR / ".env")
 
-# --- MongoDB ---
-MONGO_URI: str = os.getenv("MONGO_URI", "").strip()
-MONGO_DB: str = os.getenv("MONGO_DB", "jojoba_travel").strip()
 
-COL_CHURN: str = os.getenv("MONGO_COLLECTION_CHURN", "ml_churn_scores").strip()
-COL_SEGMENTS: str = os.getenv("MONGO_COLLECTION_SEGMENTS", "ml_customer_segments").strip()
-COL_FORECAST: str = os.getenv("MONGO_COLLECTION_FORECAST", "ml_forecast_results").strip()
-COL_INSIGHTS: str = os.getenv("MONGO_COLLECTION_INSIGHTS", "ml_insights").strip()
+def _get_setting(key: str, default: str = "") -> str:
+    try:
+        import streamlit as st
+        if key in st.secrets:
+            return str(st.secrets[key])
+    except Exception:
+        pass  # secrets.toml tidak ada / belum di dalam runtime Streamlit -> lanjut ke .env
+    return os.getenv(key, default)
+
+
+# --- MongoDB ---
+MONGO_URI: str = _get_setting("MONGO_URI", "").strip()
+MONGO_DB: str = _get_setting("MONGO_DB", "jojoba_travel").strip()
+
+COL_CHURN: str = _get_setting("MONGO_COLLECTION_CHURN", "ml_churn_scores").strip()
+COL_SEGMENTS: str = _get_setting("MONGO_COLLECTION_SEGMENTS", "ml_customer_segments").strip()
+COL_FORECAST: str = _get_setting("MONGO_COLLECTION_FORECAST", "ml_forecast_results").strip()
+COL_INSIGHTS: str = _get_setting("MONGO_COLLECTION_INSIGHTS", "ml_insights").strip()
 
 # --- Artifacts lokal (dibundel bersama aplikasi) ---
-ARTIFACTS_DIR: Path = ROOT_DIR / os.getenv("ARTIFACTS_DIR", "artifacts")
+ARTIFACTS_DIR: Path = ROOT_DIR / _get_setting("ARTIFACTS_DIR", "artifacts")
 MODELS_DIR: Path = ARTIFACTS_DIR / "models"
 EXPORTS_DIR: Path = ARTIFACTS_DIR / "exports"
 

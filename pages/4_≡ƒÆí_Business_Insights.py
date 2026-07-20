@@ -1,6 +1,6 @@
 import streamlit as st
 
-from src.theme import inject_css, hero
+from src.theme import inject_css, hero, insight_card
 from src.sidebar import render_sidebar
 from src.i18n import t
 from src.config import COL_INSIGHTS, PATHS
@@ -23,16 +23,7 @@ if insights:
     cols = st.columns(2)
     for i, chunk in enumerate(filtered):
         with cols[i % 2]:
-            st.markdown(
-                f"""
-                <div class="insight-card">
-                    <span class="insight-topic">{chunk.get('topic','')}</span>
-                    <div class="insight-text">{chunk.get('text','')}</div>
-                    <div style="margin-top:0.5rem;font-size:0.72rem;color:#7f9895;">id: {chunk.get('id','')}</div>
-                </div>
-                """,
-                unsafe_allow_html=True,
-            )
+            insight_card(chunk.get("topic", ""), chunk.get("text", ""), extra=f"id: {chunk.get('id','')}")
 
     st.markdown("---")
     st.caption(f"{len(filtered)} / {len(insights)} chunks — "

@@ -34,14 +34,10 @@ with left:
     if submitted:
         cluster_id = predict_cluster(kmeans_bundle, recency, frequency, monetary)
         st.markdown(
-            f"""
-            <div class="section-card" style="text-align:center;">
-                <div class="kpi-label">{t('segment.result.cluster')}</div>
-                <div style="font-size:2.6rem;font-weight:800;color:#e9c46a;font-family:'Sora',sans-serif;">
-                    #{cluster_id}
-                </div>
-            </div>
-            """,
+            f'<div class="section-card" style="text-align:center;">'
+            f'<div class="kpi-label">{t("segment.result.cluster")}</div>'
+            f'<div style="font-size:2.6rem;font-weight:800;color:#e9c46a;'
+            f'font-family:\'Sora\',sans-serif;">#{cluster_id}</div></div>',
             unsafe_allow_html=True,
         )
 

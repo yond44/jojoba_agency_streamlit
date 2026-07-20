@@ -33,11 +33,38 @@ live, bukan cuma menampilkan hasil statis.
 
 ```bash
 pip install -r requirements.txt
+```
+
+Lalu pilih **salah satu** cara konfigurasi di bawah, sesuai tempat kamu menjalankan app:
+
+### Opsi A — Lokal / server sendiri / Docker (pakai `.env`)
+
+```bash
 cp .env.example .env      # lalu isi MONGO_URI jika ingin mode production
 streamlit run Home.py
 ```
 
-Tanpa mengisi `MONGO_URI`, aplikasi langsung jalan memakai artefak lokal.
+### Opsi B — Streamlit Community Cloud (pakai `secrets.toml`) ⚠️ penting
+
+**Streamlit Cloud tidak membaca file `.env` sama sekali.** Cara nativenya adalah
+`st.secrets`, diisi lewat `.streamlit/secrets.toml`:
+
+```bash
+cp .streamlit/secrets.toml.example .streamlit/secrets.toml   # lalu isi MONGO_URI
+streamlit run Home.py
+```
+
+Saat deploy ke [share.streamlit.io](https://share.streamlit.io), kamu tidak
+perlu upload file `secrets.toml` — cukup paste isinya ke menu
+**App settings → Secrets** di dashboard, Streamlit akan menyuntikkannya
+sebagai `st.secrets` secara otomatis.
+
+> `src/config.py` sudah mengecek **keduanya** secara otomatis (`st.secrets`
+> dulu, baru `.env`), jadi kamu bisa pakai salah satu tanpa mengubah kode apa
+> pun. Tanpa keduanya diisi, aplikasi tetap jalan memakai artefak lokal.
+
+Tanpa mengisi `MONGO_URI` di salah satu cara di atas, aplikasi langsung jalan
+memakai artefak lokal.
 
 ## ⚙️ Konfigurasi (.env)
 
